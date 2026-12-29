@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  />
+  <title>LifeRoute · Degree planner</title
+  ><link rel="stylesheet" href="/style.css" />
+  <header>
+    <nav>
+      <strong
+        ><svg width="38" height="38" viewBox="0 0 40 40" aria-hidden="true">
+          <rect width="40" height="40" rx="12" fill="#124839" />
+          <path
+            d="M10 29V16q0-5 5-5h10q6 0 6 6t-6 6h-6v7"
+            stroke="#c5f882"
+            stroke-width="3.5"
+            fill="none"
+          />
+          <circle cx="10" cy="30" r="3" fill="white" />
+        </svg>
+        LifeRoute</strong
+      ><span>UAE degree planner</span
+      ><label
+        >Show in
+        <select id="display"></select></label
+      ><button id="download" disabled>↓ CSV</button>
+    </nav>
+  </header>
+  <main>
+    <div class="intro">
+      <div>
+        <small>STUDENT WORKSPACE</small>
+        <h1>Can I finish my degree?</h1>
+        <p>Check your balance and weekly workload, one month at a time.</p>
+      </div>
+      <div>
+        <a href="#editor" class="edit">Edit inputs ↓</a>
+        <button id="reset">↺ Load example</button>
+      </div>
+    </div>
+    <div class="layout">
+      <form id="editor">
+        <div class="line">
+          <h2>Your plan</h2>
+          <label
+            >Enter in
+            <select id="currency"></select
+          ></label>
+        </div>
+        <p id="sample">Illustrative example · no university affiliation</p>
+        <label
+          >University preset<select id="school">
+            <option>Manual entry</option>
+          </select></label
+        >
+        <div id="catalog"></div>
+        <div id="fields"></div>
+        <label class="check"
+          ><input id="split" type="checkbox" checked /> Consider fee-free
+          installments</label
+        >
+        <button class="run">Calculate plan →</button>
+      </form>
+      <div class="right">
+        <article>
+          <div class="line">
+            <h2>What if?</h2>
+            <label
+              >From month
+              <input
+                type="number"
+                id="event"
+                min="1"
+                max="12"
+                value="7"
+                required
+            /></label>
+          </div>
+          <div class="tabs">
+            <button data-mode="base">Original plan</button
+            ><button data-mode="loss">Lose scholarship</button
+            ><button data-mode="job">Lose job</button
+            ><button data-mode="split">Split tuition</button>
+          </div>
+          <div role="status" id="notice"></div>
+          <div id="results" hidden>
+            <div class="cards">
+              <div>First shortfall<b id="first"></b></div>
+              <div>Funding gap<b id="gap"></b></div>
+              <div>Peak hours / week<b id="hours"></b></div>
+            </div>
+            <div class="line">
+              <h2>Monthly balance</h2>
+              <span id="unit"></span>
+            </div>
+            <div id="chart"></div>
+            <div class="legend">
+              <span>┅ Original</span><span>━ Selected</span
+              ><span id="resolved">━ With fix</span><span>● Shortfall</span>
+            </div>
+            <label class="line"
+              >Inspect month
+              <select id="month"></select
+            ></label>
+            <div class="details" id="detail"></div>
+          </div>
+        </article>
+        <aside id="advice" hidden>
+          <small id="tag"></small>
+          <h2 id="headline"></h2>
+          <p id="action"></p>
+          <p id="proof"></p>
+          <button id="explain">Explain this result</button>
+          <div role="status" id="reason"></div>
+        </aside>
+        <article id="ledger" hidden>
+          <details>
+            <summary>Compare every month</summary>
+            <p id="basis"></p>
+            <div class="scroll">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Month</th>
+                    <th>Original</th>
+                    <th>Selected</th>
+                    <th>With fix</th>
+                    <th>Tuition</th>
+                    <th>Fixed tuition</th>
+                  </tr>
+                </thead>
+                <tbody id="rows"></tbody>
+              </table>
+            </div>
+          </details>
+        </article>
+        <article>
+          <details>
+            <summary>How are the numbers calculated?</summary>
+            <p>
+              Monthly wages use 52/12 weeks. Balances close at month end.
+              Scholarship loss removes the tuition waiver and monthly grant.
+              Losing a job sets weekly work to zero. Installments spread each
+              bill over up to three months within the degree, subject to
+              university approval.
+            </p>
+            <p>
+              We compare the value of extra work at your wage plus spending cuts
+              per month. Changes begin in month one. We prefer fewer extra hours
+              on ties. Only flexible costs can be cut. Your limits are planning
+              assumptions. Check work permission, fees and scholarship terms
+              independently.
+            </p>
+            <p id="fx"></p>
+            <p>
+              No account or saved plan. Inputs go to the calculation server.
+              Explain uses only general statements with optional Gemini
+              ordering. This is a hypothetical planning tool.
+            </p>
+          </details>
+        </article>
+      </div>
+    </div>
+  </main>
+  <script src="/planner.js"></script>
+</html>

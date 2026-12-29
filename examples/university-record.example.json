@@ -1,0 +1,35 @@
+{
+  "id": "synthetic-example",
+  "name": "Fictional University — integration fixture only",
+  "program": "Fictional degree",
+  "currency": "AED",
+  "checked_on": "2026-12-28",
+  "tuition": [
+    {
+      "label": "Sample semester tuition",
+      "amount": "6000",
+      "period": "per_semester",
+      "source_url": "https://example.invalid/synthetic",
+      "checked_on": "2026-12-28",
+      "estimate": true
+    }
+  ],
+  "scholarships": [
+    {
+      "name": "Sample discount",
+      "policy_summary": "Fictional 50% tuition discount; not a real scholarship.",
+      "source_url": "https://example.invalid/synthetic",
+      "checked_on": "2026-12-28"
+    }
+  ],
+  "living_costs": [
+    {
+      "label": "Sample living costs",
+      "amount": "1500",
+      "period": "per_month",
+      "source_url": "https://example.invalid/synthetic",
+      "checked_on": "2026-12-28",
+      "estimate": true
+    }
+  ]
+}

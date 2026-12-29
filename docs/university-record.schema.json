@@ -1,0 +1,121 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "LifeRoute university catalog record",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "name",
+    "program",
+    "currency",
+    "tuition",
+    "scholarships",
+    "living_costs",
+    "checked_on"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$"
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1
+    },
+    "program": {
+      "type": "string",
+      "minLength": 1
+    },
+    "currency": {
+      "const": "AED"
+    },
+    "checked_on": {
+      "type": "string",
+      "format": "date"
+    },
+    "tuition": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/sourced_cost"
+      }
+    },
+    "scholarships": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "name",
+          "policy_summary",
+          "source_url",
+          "checked_on"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "policy_summary": {
+            "type": "string"
+          },
+          "source_url": {
+            "type": "string",
+            "format": "uri"
+          },
+          "checked_on": {
+            "type": "string",
+            "format": "date"
+          }
+        }
+      }
+    },
+    "living_costs": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/sourced_cost"
+      }
+    }
+  },
+  "$defs": {
+    "sourced_cost": {
+      "type": "object",
+      "required": [
+        "label",
+        "amount",
+        "period",
+        "source_url",
+        "checked_on",
+        "estimate"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "label": {
+          "type": "string"
+        },
+        "amount": {
+          "type": "string",
+          "pattern": "^\\d+(\\.\\d{1,2})?$"
+        },
+        "period": {
+          "enum": [
+            "per_credit",
+            "per_semester",
+            "per_year",
+            "per_month",
+            "one_time"
+          ]
+        },
+        "source_url": {
+          "type": "string",
+          "format": "uri"
+        },
+        "checked_on": {
+          "type": "string",
+          "format": "date"
+        },
+        "estimate": {
+          "type": "boolean"
+        }
+      }
+    }
+  }
+}

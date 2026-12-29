@@ -1,0 +1,72 @@
+{
+  "start_month": "2027-01",
+  "duration_months": 12,
+  "input_currency": "AED",
+  "display_currency": "AED",
+  "initial_savings": "2200",
+  "monthly": {
+    "monthly_support": "1700",
+    "hourly_wage": "30",
+    "weekly_work_hours": "10",
+    "weekly_study_hours": "32",
+    "weekly_other_hours": "5",
+    "monthly_living_cost": "1500",
+    "monthly_transport_cost": "300",
+    "monthly_other_cost": "250",
+    "scholarship_percent": "50"
+  },
+  "tuition_schedule": [
+    {
+      "month": 1,
+      "amount": "6000"
+    },
+    {
+      "month": 7,
+      "amount": "6000"
+    }
+  ],
+  "max_work_hours_week": "20",
+  "max_total_hours_week": "60",
+  "scenarios": [
+    {
+      "name": "Lose scholarship from July",
+      "changes": [
+        {
+          "from_month": 7,
+          "lose_scholarship": true
+        }
+      ]
+    },
+    {
+      "name": "Increase work by 5 hours",
+      "changes": [
+        {
+          "from_month": 7,
+          "weekly_work_hours": "15",
+          "lose_scholarship": true
+        }
+      ]
+    },
+    {
+      "name": "Split tuition installments",
+      "payment_plan": [
+        {
+          "month": 1,
+          "amount": "3000"
+        },
+        {
+          "month": 2,
+          "amount": "3000"
+        },
+        {
+          "month": 7,
+          "amount": "3000"
+        },
+        {
+          "month": 8,
+          "amount": "3000"
+        }
+      ]
+    }
+  ]
+}

@@ -1,52 +1,55 @@
-# LifeRoute
-**Can a student afford to finish a degree — and still have time to study?**
+# LifeRoute · UAE student degree planner
 
-LifeRoute models the month-by-month cashflow and weekly time commitments of a UAE student, identifies when the plan first fails, and provides deterministic what-if results for the UI and AI optimization team.
+**A positive graduation balance can hide a missed tuition payment.** In the fictional example, losing a scholarship in July leaves a student AED 149.95 short that month even though the year ends in surplus. LifeRoute checks every month, shows the first break and tests adjustments within the student’s own limits.
 
-## Start the backend
+![LifeRoute showing the July shortfall, timeline and installment option](preview.png)
 
-Python 3.12 recommended. No database, accounts, API keys, or paid services required.
+## Try the example
 
-```bash
-git clone https://github.com/Areebaaazam/LifeRoute.git
+1. Start the app below. Compare **Original plan** with **Lose scholarship** from month 7. Both the tuition waiver and the monthly grant disappear from that point.
+2. Inspect July and open **Compare every month**. Follow the three closing balances and the new tuition dates.
+3. Turn off **Consider fee-free installments** to test a spending or work adjustment. Set the maximum cut to zero and the work limit to 10 hours to see the no-solution case.
+4. Switch **Show in** to INR. Display conversion leaves the USD decision unchanged. **Enter in** converts the editable amounts, rounding each to two decimals. For a new real plan replace all sample values.
+5. Export the selected timeline as CSV. No student account, database or API key is required.
+
+## Run locally
+
+Use Python 3.12 in a virtual environment. The app and API share one origin.
+
+~~~sh
+git clone https://github.com/codewithyash28/LifeRoute.git
 cd LifeRoute
 python -m venv .venv
-# macOS/Linux: source .venv/bin/activate
-# Windows PowerShell: .venv\Scripts\Activate.ps1
+# Windows PowerShell
+.venv\Scripts\Activate.ps1
+# macOS or Linux instead
+# source .venv/bin/activate
 python -m pip install -r requirements-dev.txt
 python -m unittest discover -s tests -v
-python -m uvicorn backend.main:app --host 127.0.0.1 --port 8000
-```
+python -m uvicorn app:app --host 127.0.0.1 --port 8000
+~~~
 
-Open [interactive API documentation](http://127.0.0.1:8000/docs) while server runs. From another terminal:
+Open [the planner](http://127.0.0.1:8000/) or [API docs](http://127.0.0.1:8000/docs). For a Python host install requirements.txt and start **python -m uvicorn app:app --host 0.0.0.0 --port $PORT**. Static GitHub Pages cannot run this API. Require HTTPS and request throttling before public use.
 
-```bash
-curl -H "Content-Type: application/json" --data-binary @examples/demo-plan.json http://127.0.0.1:8000/v1/simulate
-```
+## How a recommendation earns its place
 
-On Windows use `curl.exe`. [Integration contract](docs/INTEGRATION.md) | [Architecture diagram](docs/ARCHITECTURE.md) | [Demo request](examples/demo-plan.json)
+[Architecture](docs/ARCHITECTURE.md) · [Team API contract](docs/INTEGRATION.md) · [Engine](backend/engine.py) · [Optimizer](planner.py) · [Sample request for the simulation API](examples/demo-plan.json)
 
-## Calculation rules
+The form sends a constant monthly plan, scenario and constraints to **POST /v1/plan**. Use **POST /v1/simulate** for arbitrary schedules and custom time-bounded changes. The catalog and dated exchange rates are available at **GET /v1/universities** and **GET /v1/exchange-rates**.
 
-- 1–120 months, indexed from 1; international currency inputs converted to canonical USD.
-- Income = monthly support + other income + cash grant + hourly wage × weekly work hours × 52/12.
-- Expense = living + transport + other costs + gross scheduled tuition − tuition discount.
-- Discount = percentage of scheduled gross tuition; a scholarship-loss scenario removes the waiver **and recurring scholarship cash grant**, starting on the selected month.
-- Closing balance = opening balance + income − expense. A month closing below zero is a shortfall. Zero is not negative. A later recovery does not erase an earlier shortfall.
-- Funding gap = max(0, −minimum closing balance). A positive final balance does **not** prove every month can be paid.
-- Weekly workload = study + work + other committed hours. A plan is time-viable only if work hours and combined hours stay within the user's selected planning limits (default 20 and 60; not legal rules).
-- The engine converts each booked component into USD cents using decimal ROUND_HALF_UP, sums the rounded components, and then translates display values independently. Display rounding may differ by a few cents from arithmetic performed on displayed figures.
-- Monthly netting ignores within-month due-day ordering, investment returns, tax, overtime, changing rates and credit costs unless already reflected in input amounts. All scenarios are hypothetical, not a guarantee of work, funding, or fee changes.
+- Monthly wages use weekly hours × hourly wage × 52/12. The engine books each component in USD cents with ties rounded away from zero. Monthly income includes wages, support, grants and other income. Expenses include net tuition, living, transport and flexible spending.
+- A negative closing balance flags that month. The gap is the deepest cumulative shortfall. Study, work and other weekly commitments are checked against the student’s work and total limits. Defaults are planning assumptions, not legal rules.
+- Each tuition bill can optionally be spread over the next three months including the due month, shortened at graduation. Input cents are preserved. Confirm approval, discounts and fees independently.
+- The optimizer tries half-hour work increments within both limits. Job loss disables extra shifts. For each schedule the required recurring improvement is the largest shortfall divided by its month index across all months, measured from month one. A binary search finds the smallest affordable cut to flexible spending in input cents. Living, transport and study time are protected.
+- Rank feasible candidates by monthly cuts plus the value of additional hours at the entered wage. Ties favor fewer extra hours and then the original billing schedule. The winning plan must pass a full replay. This is the minimum under this specific burden measure and search space. It assumes changes can start in month one. Existing overload is reported for manual review.
+- Rates use the [ECB snapshot for 24 December 2026](https://www.ecb.europa.eu/stats/exchange/eurofxref/shared/pdf/2026/12/20261224.pdf), checked 29 December. AED is fixed at 3.6725 per USD by project convention. AED, USD, EUR, JPY, GBP, CNY, CHF, AUD, CAD, HKD, SGD and INR are available. These are fixed reference rates. Monthly netting ignores payment ordering within a month, tax, borrowing costs and investment returns.
 
-The bundled [FX snapshot](data/exchange_rates.json) uses the [ECB's 24 December 2026 reference rates](https://www.ecb.europa.eu/stats/exchange/eurofxref/shared/pdf/2026/12/20261224.pdf), checked 28 December 2026, and project-fixed AED 3.6725 per USD. Conversion is currency units per EUR divided by USD units per EUR. Rates are informational and fixed for reproducibility, not live or transaction rates. Eleven currencies supported.
+## AI, privacy and handoff
 
-## Team handoff
+The optimizer is deterministic. **Explain this result** requests verified statements from **POST /v1/explain**. Optional Gemini ranks these statements by usefulness. It receives general scenario statements without personal identifiers or financial amounts. Only a valid permutation is accepted. The server supplies the words and figures. Missing configuration, failed calls or invalid output fall back to the local explanation. Set GEMINI_API_KEY and GEMINI_MODEL in the server environment only, using an available generateContent model. Never commit keys. The automated tests use mocked model responses.
 
-| Component | Owner | Status |
-|---|---|---|
-| Calculation engine, scenarios, API, FX and GitHub | Areeba | Backend implemented, test locally |
-| Student frontend and charts | Fejro | Integrate using v1 endpoints |
-| Cheapest realistic fix and AI explanation | Yash | Candidate evaluation contract ready; own implementation pending |
-| Sourced university data and presentation | Aiman | Catalog interface ready; real entries pending |
+This fork integrates Areeba’s [backend branch](https://github.com/Areebaaazam/LifeRoute/tree/areeba-backend) through commit af12a7b. OpenAI Codex implemented the student interface, INR extension, optimizer, optional explanation integration, documentation and additional tests for this fork. The app does not persist submissions. CSV files remain on the downloading device.
 
-Start your own feature branch, keep teammate files intact, and use pull requests for integration. All student inputs are transient; do not commit real student information or secrets. Use only synthetic examples in GitHub. Host is local by default; deployment with public access requires extra security controls. The backend does not provide financial, visa or scholarship eligibility advice. No Devpost submission or public deployment is included in this backend foundation.
+University research and presentation remain with Aiman. The [catalog](data/universities.json) is intentionally empty pending verified entries. The [schema](docs/university-record.schema.json) and [fictional fixture](examples/university-record.example.json) describe the handoff. Choosing a preset imports a fee, clears sample scholarship values and offers a monthly living estimate when available. Semester billing defaults to six months. Confirm frequency, course load and eligibility with the institution. The planner provides hypothetical comparisons only.
+
+Use feature branches and review changes before integration with the upstream team repository. Do not publish real student information.
